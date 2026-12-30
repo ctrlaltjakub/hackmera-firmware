@@ -1,0 +1,26 @@
+{
+  "path": "v008 legacy card extension",
+  "profile": "owner SP140A",
+  "clock": 36637,
+  "watchdog": 32773,
+  "markers": [0, 23, 38, 52],
+  "hz": 100,
+  "checkpoints": [
+    ["entry", "ok", 0, 0, false],
+    ["load", "pending", 0, 0, false],
+    ["selected", "ok", 1, 0, false],
+    ["ran", "ok", 1, 1, false],
+    ["updating", "pending", 1, 0, false],
+    ["staged", "ok", 1, 0, false],
+    ["entry", "ok", 0, 0, false],
+    ["load", "pending", 0, 0, false],
+    ["selected", "ok", 2, 0, true],
+    ["ran", "ok", 2, 2, true],
+    ["entry", "ok", 0, 0, false],
+    ["load", "pending", 0, 0, false],
+    ["selected", "ok", 1, 0, false],
+    ["ran", "ok", 1, 1, false]
+  ],
+  "temporary_files": 4,
+  "original_files": 78
+}

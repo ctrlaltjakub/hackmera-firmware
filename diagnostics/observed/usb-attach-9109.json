@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "unit": "SP140A / 0x9109, v008 test unit, existing USB stack",
+  "format": "Hex words in offset order. Each group of eight was read sequentially. Groups are not simultaneous.",
+  "usb_offsets": [
+    "0x0",
+    "0x10",
+    "0x80",
+    "0x140",
+    "0x330",
+    "0x500",
+    "0x3b0",
+    "0x3b4",
+    "0x20",
+    "0x24",
+    "0x3c0",
+    "0x34c",
+    "0x350",
+    "0x3bc",
+    "0x400",
+    "0x404"
+  ],
+  "system_offsets": [
+    "0x8",
+    "0xc",
+    "0x10",
+    "0x14",
+    "0x28",
+    "0x5c",
+    "0x64",
+    "0x68"
+  ],
+  "before_drive_start": {
+    "snapshots": 1,
+    "usb": [
+      "0x48000000",
+      "0x8000000",
+      "0x7100ffff",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x3c",
+      "0x1",
+      "0x4",
+      "0x1805",
+      "0x1",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x70005"
+    ],
+    "system": [
+      "0x19",
+      "0x2000",
+      "0xfe7f",
+      "0xcf5d",
+      "0x8005",
+      "0x8f1d",
+      "0x15d",
+      "0x24"
+    ]
+  },
+  "drive_session": {
+    "samples_per_connection": [
+      10,
+      10
+    ],
+    "usb": [
+      "0x8000000",
+      "0x48000000",
+      "0x7100ffff",
+      "0x0",
+      "0xa00",
+      "0x0",
+      "0x3c",
+      "0x1",
+      "0x4",
+      "0x1805",
+      "0x1",
+      "0xc6",
+      "0x0",
+      "0x0",
+      "0x81e02",
+      "0x70085"
+    ],
+    "system": [
+      "0x19",
+      "0x2000",
+      "0xfe7f",
+      "0xcf5d",
+      "0x8005",
+      "0x8f1d",
+      "0x15d",
+      "0x24"
+    ]
+  },
+  "during_direct_reads": {
+    "file_bytes": 65536,
+    "samples": [
+      {
+        "count": 23,
+        "usb": [
+          "0x8000000",
+          "0x48000000",
+          "0x7100ffff",
+          "0x0",
+          "0xa00",
+          "0x0",
+          "0x3c",
+          "0x1",
+          "0x4",
+          "0x1805",
+          "0x1",
+          "0xc6",
+          "0x0",
+          "0x0",
+          "0x81e02",
+          "0x70085"
+        ],
+        "system": [
+          "0x19",
+          "0x2000",
+          "0xfe7f",
+          "0xcf5d",
+          "0x8005",
+          "0x8f1d",
+          "0x14d",
+          "0x24"
+        ]
+      },
+      {
+        "count": 1,
+        "usb": [
+          "0x8000000",
+          "0x48000000",
+          "0x7100ffff",
+          "0x0",
+          "0xa00",
+          "0x0",
+          "0x3c",
+          "0x1",
+          "0x4",
+          "0x1805",
+          "0x1",
+          "0xc6",
+          "0x0",
+          "0x0",
+          "0x81e42",
+          "0x70005"
+        ],
+        "system": [
+          "0x19",
+          "0x2000",
+          "0xfe7f",
+          "0xcf5d",
+          "0x8005",
+          "0x8f1d",
+          "0x14d",
+          "0x24"
+        ]
+      }
+    ]
+  }
+}

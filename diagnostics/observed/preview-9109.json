@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "host": "legacy-v008",
+  "event": "Photo preview on one camera with a card, sampled at the first display callback, after 40 ticks and at collection",
+  "registers": {
+    "0x240": 49952,
+    "0x600": 16,
+    "0x158": 156,
+    "0x208": 4896,
+    "0x304": 2458400,
+    "0x30c": 2458400,
+    "0x230": 2208,
+    "0xd8": 1,
+    "0xdc": 160,
+    "0xe0": 960,
+    "0xe8": 720
+  },
+  "upper_mask": "0xdfecee70",
+  "samples": [
+    {
+      "tick": 169,
+      "counter": 58454,
+      "frames": 19
+    },
+    {
+      "tick": 209,
+      "counter": 21274,
+      "frames": 27
+    },
+    {
+      "tick": 350,
+      "counter": 24714,
+      "frames": 55
+    }
+  ]
+}

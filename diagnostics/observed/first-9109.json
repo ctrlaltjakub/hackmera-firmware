@@ -1,0 +1,40 @@
+{
+  "profile": "one previously modified SP140A v008 unit, display 9109",
+  "physical_power_ons_for_ram_trial": 1,
+  "header_and_exception_vectors_unchanged": true,
+  "early": {
+    "stage": "reset destination before the installed application clears working RAM",
+    "result_hex": "48030e009e5b8dd3f9342036",
+    "storage": "private RAM",
+    "full_records_retained": false
+  },
+  "later": {
+    "stage": "installed application after card mount",
+    "clock": "0x8f1d",
+    "watchdog": "0x8005",
+    "gates": "0xfe7f",
+    "power": "0x21",
+    "verification_ticks": 135,
+    "tick_hz": 100,
+    "program_and_resources_verified": 1478656
+  },
+  "next_normal_power_on": {
+    "result_hex": "740000000000000000000000",
+    "after_card_mount": {
+      "mux_masked": "0x600000",
+      "contact_output_masked": "0x3d",
+      "contact_direction_masked": "0x00",
+      "contact_attribute_masked": "0x02",
+      "sd_control": "0x02000b01",
+      "timer_control": "0xa061"
+    }
+  },
+  "separate_card_control": {
+    "stage": "uninterrupted RAM trial after legacy startup",
+    "clock": "0x8f1d",
+    "watchdog": "0x8005",
+    "full_records_digest": "0xecdf2e6e",
+    "elapsed_ticks": 47,
+    "tick_hz": 100
+  }
+}

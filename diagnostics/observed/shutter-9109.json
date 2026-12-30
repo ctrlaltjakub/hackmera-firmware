@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "host": "legacy-v008",
+  "event": "One automatic shutter in Photo, with the original capture services running",
+  "timer": {
+    "control_a": 24673,
+    "reload_a": 59911,
+    "control_d": 41057,
+    "reload_d": 0,
+    "fast_mask": 15,
+    "hold": 0
+  },
+  "samples": [
+    [
+      168,
+      52843,
+      3756846704
+    ],
+    [
+      469,
+      39385,
+      3756846704
+    ],
+    [
+      519,
+      58111,
+      3756846192
+    ],
+    [
+      819,
+      43602,
+      3756846192
+    ]
+  ],
+  "jpeg": {
+    "base": "0xd0700000",
+    "control": 20641,
+    "events": 73,
+    "flags": 0,
+    "input_bytes": 2350080,
+    "output_limit": 716800,
+    "packing": 0,
+    "read_control": "0x80010e00",
+    "width": 1440,
+    "height": 1080,
+    "extended_width": 1440,
+    "extended_height": 1080,
+    "jfif": 1,
+    "restart": 0,
+    "progressive": 0,
+    "in_progress": 114
+  }
+}

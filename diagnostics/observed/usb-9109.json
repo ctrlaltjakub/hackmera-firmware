@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "identification": {
+    "source": "Existing v008 mass storage on the SP140A test unit during the temporary lab session",
+    "speed_mbps": 480,
+    "device_bytes": 18,
+    "configuration_bytes": 32,
+    "control_packet": 64,
+    "bulk_packet": 512,
+    "sha256": "116947d40587475d6120d78acb7c1da27b0912faded9f90892d413d0bbe1b77c"
+  },
+  "idle": {
+    "power": [
+      25,
+      8192,
+      65151,
+      53085,
+      32773,
+      36637,
+      333,
+      36
+    ],
+    "gpio": [
+      [
+        28,
+        28,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        30,
+        30,
+        30,
+        0
+      ],
+      [
+        253,
+        253,
+        64,
+        66,
+        0
+      ],
+      [
+        1025,
+        3073,
+        7168,
+        7176,
+        6656
+      ]
+    ],
+    "display": [
+      32769,
+      33280,
+      259,
+      0,
+      6656
+    ],
+    "timer_control": 41057,
+    "adc": [
+      33792,
+      128,
+      1
+    ],
+    "sd_control": 33557249
+  },
+  "rates": {
+    "samples": 401,
+    "system_hz": 99.99,
+    "timer_hz": 562618
+  }
+}

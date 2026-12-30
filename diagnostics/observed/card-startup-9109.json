@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "unit": "SP140A / 0x9109, private v008 loader",
+  "mode": "One battery power-on, independent SD driver before the camera application",
+  "map_sectors_per_start": 14906,
+  "starts": [
+    {
+      "build": 1,
+      "checkpoints": 6,
+      "key_at_entry": 1,
+      "key_at_first_checkpoint": 0,
+      "mount_us": 23803927,
+      "last_sample_us": 24288988,
+      "reads_to_last_sample": 15021
+    },
+    {
+      "build": 2,
+      "checkpoints": 4,
+      "key_at_entry": 0,
+      "key_at_first_checkpoint": 0,
+      "mount_us": 23803775,
+      "last_sample_us": 24060606,
+      "reads_to_last_sample": 14981
+    },
+    {
+      "build": 1,
+      "checkpoints": 4,
+      "key_at_entry": 0,
+      "key_at_first_checkpoint": 0,
+      "mount_us": 23803167,
+      "last_sample_us": 24040202,
+      "reads_to_last_sample": 14975
+    }
+  ],
+  "complete_journal_verified": true,
+  "return_to_application_verified": false
+}

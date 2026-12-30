@@ -1,0 +1,25 @@
+{
+  "profile": "one previously modified SP140A v008 unit, display 9109",
+  "early": {
+    "clock": "0x8c1d",
+    "data_lines": 1,
+    "target_hz": 400000,
+    "media": "32 GB FAT32",
+    "file_bytes": 512,
+    "file_first_508_fnv1a": "0xcb248d7b",
+    "result_hex": "52030e009e5b8dd33cbf9de6",
+    "retained_record_bytes": 12,
+    "signature_of_second_build_in_installed_image": false,
+    "trial_banks": "RAM only"
+  },
+  "later": {
+    "stage": "card collector in installed application",
+    "clock": "0x8f1d",
+    "watchdog": "0x8005",
+    "gates": "0xfe7f",
+    "power": "0x21",
+    "program_and_resources_verified": 1478656,
+    "verification_ticks": 136,
+    "tick_hz": 100
+  }
+}

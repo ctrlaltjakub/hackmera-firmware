@@ -1,0 +1,55 @@
+{
+  "profile": "SP140A / 9109, temporary RAM test, existing v008 USB transport",
+  "clock": "0x8f1d",
+  "watchdog": "0x8005",
+  "returned": [
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+  ],
+  "records": [
+    6,
+    4,
+    4,
+    6,
+    4,
+    4,
+    6,
+    4,
+    4,
+    6,
+    4,
+    4
+  ],
+  "record_fnv1a": [
+    "0x1297ddc6",
+    "0x6127814a",
+    "0x68372559"
+  ],
+  "worker_steps": [
+    928,
+    553,
+    553
+  ],
+  "total_steps": 8136,
+  "initial_time_ms": [
+    602,
+    355,
+    354
+  ],
+  "started_once_after_lost_reply": [
+    10,
+    11,
+    12
+  ],
+  "original_files_checked": 78
+}

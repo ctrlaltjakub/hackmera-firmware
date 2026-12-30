@@ -1,0 +1,20 @@
+{
+  "profile": "one v008 SP140A legacy installation, display 9109",
+  "stage": "after interrupt, cache and transfer setup, before working memory is cleared",
+  "early": {
+    "clock": "0x8c1d",
+    "watchdog": "0x8005",
+    "gates": "0xffff",
+    "power": "0x0021",
+    "late_ram_word_matches": true
+  },
+  "card": {
+    "clock": "0x8f1d",
+    "watchdog": "0x8005",
+    "gates": "0xfe7f",
+    "power": "0x0020"
+  },
+  "program_and_resources_verified": 1478656,
+  "card_check_ticks": 113,
+  "tick_hz": 100
+}

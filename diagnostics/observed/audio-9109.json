@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "host": "legacy-v008",
+  "event": "Automatic video, microphone buffer handoffs on one 0x9109 unit",
+  "core_hz": 144000000,
+  "pll": 36637,
+  "divider": 1164,
+  "input": 2639905,
+  "timer": 41057,
+  "channel": 0,
+  "channel_control": 59791,
+  "word_count": 8000,
+  "route": 1985267327,
+  "extension": 1,
+  "samples_per_block": 16000,
+  "requested_rate": 16000,
+  "observations": [
+    {
+      "coarse_delta": 0,
+      "fine": 23869,
+      "sample_delta": 0
+    },
+    {
+      "coarse_delta": 100,
+      "fine": 63568,
+      "sample_delta": 16000
+    },
+    {
+      "coarse_delta": 200,
+      "fine": 37741,
+      "sample_delta": 32000
+    },
+    {
+      "coarse_delta": 301,
+      "fine": 11917,
+      "sample_delta": 48000
+    },
+    {
+      "coarse_delta": 401,
+      "fine": 51632,
+      "sample_delta": 64000
+    },
+    {
+      "coarse_delta": 501,
+      "fine": 25805,
+      "sample_delta": 80000
+    },
+    {
+      "coarse_delta": 601,
+      "fine": 65517,
+      "sample_delta": 96000
+    }
+  ]
+}
