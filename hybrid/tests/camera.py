@@ -393,7 +393,7 @@ def usb_status(stock,card):
             reply=transfer(0xc0,0x4b)
             assert len(reply)==64 and reply[:4]==b'HLK1'
             words=struct.unpack('<16I',reply)
-            assert words[1]==0x140a9109 and words[2]==(0x30e if REMOTE else 0x303)
+            assert words[1]==0x140a9109 and words[2]==(0x30f if REMOTE else 0x303)
             assert words[3]==struct.unpack_from('<I',card['HACKMERA.DAT'],4)[0]
             assert words[4] and b'Link %08x.'%words[4] in log
             assert words[5]==1400 and words[10]==1100
@@ -442,7 +442,7 @@ def exercise(reference,exercise):
     target='v008'
     module=MODULE.read_bytes()
     if REMOTE:
-        assert hashlib.sha256(module).hexdigest()=="5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+        assert hashlib.sha256(module).hexdigest()=="afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
     if CANDIDATE:
         assert module==(KIT/"v008.arm").read_bytes()
     loader=(KIT/'loader.arm').read_bytes()
@@ -500,8 +500,8 @@ def exercise(reference,exercise):
     assert cam.get(cam.symbols['state']+26,1)==(target=='v008')
     assert cam.get(cam.symbols['state']+23,1)==(exercise and target=='v008')
     assert (b'Remote available.' in cam.saved['HACKLOG.TXT']) == REMOTE
-    # Config, display slots and the FAT comparison page with readback.
-    extra = 8864+2880+((3*25616+1024+31)&~31)+33824 if REMOTE else 0
+    # Config, grade workspace, RAW log, display slots and the FAT comparison page with readback.
+    extra = 8864+2880+12*112+((3*25616+1024+31)&~31)+33824 if REMOTE else 0
     check(cam.run(0x21624)==0 and cam.alloc==BASE+65536+extra,'once')
     assert cam.get(0x6514)==(0x102 if exercise else 0x10d)
     if exercise:

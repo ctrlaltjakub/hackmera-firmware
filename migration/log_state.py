@@ -4,7 +4,7 @@ From the firmware root, set LEGACY8, then run with Unicorn, dosfstools and mtool
     python3 -B migration/log_state.py
     python3 -B migration/log_state.py --baseline /path/to/older/module
 
-The default checks the 0.3.14-dev two-step report. An optional 0.3.7-dev
+The default checks the 0.3.15-dev two-step report. An optional 0.3.7-dev
 baseline reproduces the stale allocation entries after truncation. All
 inputs are pinned builds or synthetic test files. The simulator records SD
 transfers and restricts a native write to its first bytes. It does not model
@@ -31,7 +31,7 @@ from virtual_card import Card, CLUSTER, SECTOR, SECTORS
 
 
 LOADER = "e7fc1eaa9dd1c6a9b44d4f17b9a89545b2fb381715ffc3f9ceb53e733d411810"
-V0314 = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+V0315 = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 V037 = "0305f1c46d5f8eb52960410e383e12073cd6823799a9389ccd2874ca449548b6"
 LOG = "HACKLOG.TXT"
 STATES = ("HMST0.DAT", "HMST1.DAT")
@@ -295,6 +295,6 @@ if __name__ == "__main__":
     path = args.baseline or Path("build/hybrid/v008.arm")
     assert path.is_file() and path.stat().st_size == 65536
     image = path.read_bytes()
-    assert sha256(image).hexdigest() == (V037 if args.baseline else V0314), "Unknown module for this profile"
+    assert sha256(image).hexdigest() == (V037 if args.baseline else V0315), "Unknown module for this profile"
     assert sha256(Path("build/hybrid/loader.arm").read_bytes()).hexdigest() == LOADER
     exercise(image, args.baseline is None)

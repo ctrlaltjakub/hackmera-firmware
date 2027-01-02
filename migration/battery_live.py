@@ -218,8 +218,12 @@ if __name__ == "__main__":
         previous = Path(os.environ["HACKMERA_MODULE_0312"]).read_bytes()
         assert sha256(previous).hexdigest() == "26b510e5fd1cfecb94a771d0609ffd0b1980211afff8427b5a4f06c49fc3ab44"
         linked(previous, 0x30c)
-    if "HACKMERA_PREVIOUS_MODULE" in os.environ:
-        previous = Path(os.environ["HACKMERA_PREVIOUS_MODULE"]).read_bytes()
+    if "HACKMERA_MODULE_0313" in os.environ:
+        previous = Path(os.environ["HACKMERA_MODULE_0313"]).read_bytes()
         assert sha256(previous).hexdigest() == "27e6b66a2b7d05d28a0172c828c90ddf5344189ee27b74bc4f2ef33fa2e71d66"
         linked(previous, 0x30d)
-    linked(Path("build/hybrid/v008.arm").read_bytes(), 0x30e)
+    if "HACKMERA_PREVIOUS_MODULE" in os.environ:
+        previous = Path(os.environ["HACKMERA_PREVIOUS_MODULE"]).read_bytes()
+        assert sha256(previous).hexdigest() == "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+        linked(previous, 0x30e)
+    linked(Path("build/hybrid/v008.arm").read_bytes(), 0x30f)

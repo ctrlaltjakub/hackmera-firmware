@@ -1,4 +1,4 @@
-"""Offline one-card LAB -> v008 -> Android 0.3.14-dev rehearsal.
+"""Offline one-card LAB -> v008 -> Android 0.3.15-dev rehearsal.
 
 Run with LEGACY8, OWNER_DIAGNOSTIC_IMAGE and HYBRID_TEST_OUTPUT as in
 install_cycle.py. Only the pinned program prefix is used. No physical card,
@@ -151,9 +151,9 @@ def exercise():
     stock = reference(8)
     installation = inputs()
     module, cfg = installation["HACK.BIN"], installation["HACKMERA.DAT"]
-    assert Path("hybrid/firmware/VERSION").read_text().strip() == "0.3.14-dev"
+    assert Path("hybrid/firmware/VERSION").read_text().strip() == "0.3.15-dev"
     assert module == Path("build/hybrid/v008.arm").read_bytes()
-    assert sha256(module).hexdigest() == "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+    assert sha256(module).hexdigest() == "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
     assert sha256(cfg).hexdigest() == "bdbf80a62866c084c3651fa6ef42fc36827e9eff368ed3402b85a28c2dcf0448"
     assert installation[NEW] == program(stock)
     chip = owner_chip(Path(os.environ["OWNER_DIAGNOSTIC_IMAGE"]))
@@ -161,7 +161,7 @@ def exercise():
         "HACK.BIN": module, "HACKMERA.DAT": cfg,
         "HMST0.DAT": state(cfg, 2), "HMST1.DAT": state(cfg, 1),
         "HMLINK.ID": b"Hackmera 01234567-89ab-4cde-8123-456789abcdef",
-        "HACKLOG.TXT": b"Hackmera 0.3.14-dev (v008)\r\nLink 00000001.\r\nReady. Films 1.\r\n",
+        "HACKLOG.TXT": b"Hackmera 0.3.15-dev (v008)\r\nLink 00000001.\r\nReady. Films 1.\r\n",
         OLD: stock,
     }
     with tempfile.TemporaryDirectory() as work:

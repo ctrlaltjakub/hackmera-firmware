@@ -35,14 +35,15 @@ MIRROR = "29082e284282567d3060d7aa09ffa85200cd8a044b7b384979218019f15e4534"
 NAVIGATION = "4bddf521d66b5dd70ae8a4b65aba815d6c2877c6d7a61552f3b17b35eab2b55b"
 SPARSE = "26b510e5fd1cfecb94a771d0609ffd0b1980211afff8427b5a4f06c49fc3ab44"
 FILES = "27e6b66a2b7d05d28a0172c828c90ddf5344189ee27b74bc4f2ef33fa2e71d66"
-CURRENT = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+WAKE = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+CURRENT = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 
 
 def run(path):
     assert path.is_file() and path.stat().st_size == 65536
     module = path.read_bytes()
     digest = sha256(module).hexdigest()
-    assert digest in (PILOT, KEEP_AWAKE, CURSOR, INVITE, TIMING, RETRY, MIRROR, NAVIGATION, SPARSE, FILES, CURRENT)
+    assert digest in (PILOT, KEEP_AWAKE, CURSOR, INVITE, TIMING, RETRY, MIRROR, NAVIGATION, SPARSE, FILES, WAKE, CURRENT)
     current = digest != PILOT
     cfg = Path("hybrid/tests/fixtures/web-normal.cfg").read_bytes()
     g, reads = check(module, {"HACKMERA.DAT": cfg})
@@ -67,7 +68,7 @@ def run(path):
     h.ready()
     # From 0.3.6-dev, the module identifies the menu item in HMR1.
     # The two older versions must leave these four bytes zero.
-    tagged = digest in (CURSOR, INVITE, TIMING, RETRY, MIRROR, NAVIGATION, SPARSE, FILES, CURRENT)
+    tagged = digest in (CURSOR, INVITE, TIMING, RETRY, MIRROR, NAVIGATION, SPARSE, FILES, WAKE, CURRENT)
     assert h.selection == (1 if tagged else 0)
     session = h.session
     assert resets and resets[-1][0] == 0x747c

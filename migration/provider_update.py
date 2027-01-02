@@ -1,4 +1,4 @@
-"""Rehearse a 0.3.13 → 0.3.14 card transfer using two emulated v008 starts.
+"""Rehearse a 0.3.14 → 0.3.15 card transfer using two emulated v008 starts.
 
 Called from the disposable Android provider test. Only read fixed synthetic
 fixtures and verified project extensions. No physical hardware, firmware
@@ -15,8 +15,8 @@ from loader_scope import reference
 from shooting import MENU, START
 from update_evidence import program
 
-OLD = "27e6b66a2b7d05d28a0172c828c90ddf5344189ee27b74bc4f2ef33fa2e71d66"
-NEW = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+OLD = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+NEW = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 SETTINGS = "bdbf80a62866c084c3651fa6ef42fc36827e9eff368ed3402b85a28c2dcf0448"
 
 
@@ -54,7 +54,7 @@ def run(root, after):
     data, log = handoff(guest)
     assert UPGRADE not in guest.calls and not guest.storage.erases and not guest.storage.pages
     assert guest.storage.data[:0x170000] == chip[:0x170000]
-    assert struct.unpack_from("<I", data, 8)[0] == (0x30e if after else 0x30d)
+    assert struct.unpack_from("<I", data, 8)[0] == (0x30f if after else 0x30e)
     (out/"status.bin").write_bytes(data)
     (out/"HACKLOG.TXT").write_bytes(log)
     print("PASS  verified virtual card startup without program writes", out.name)

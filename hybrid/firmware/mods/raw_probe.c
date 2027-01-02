@@ -40,7 +40,12 @@ static U raw_sample, t_press, t_jpeg, t_developed, t_graded;
 static int pending, quarantined, developed, jpeg_only;
 static int exposure_mode, exposure_width;
 static U shots, pairs, skips;
+#ifdef HM_REMOTE_CANDIDATE
+_Static_assert((int)LOG_LINES==(int)HM_NOTES && (int)LINE==(int)HM_NOTE_BYTES,"RAW log workspace");
+#define lines ((char (*)[LINE])(hm_grade_workspace+1))
+#else
 static char lines[LOG_LINES][LINE];
+#endif
 static int line_next, line_count;
 int raw_headroom(u32 bytes){
     u32 nodes;

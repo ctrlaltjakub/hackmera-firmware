@@ -227,7 +227,7 @@ def bench(case, trial=False):
     allocated = {p+40: end+4-(p+40) for p, end in blocks}
     assert allocated[start] == 3*slot+1024
     if "hm_grade_workspace" in symbols:
-        assert allocated[config] == 8864+2880
+        assert allocated[config] == 8864+2880+12*112  # private RAW log
         assert g.get(base+symbols["hm_grade_workspace"]) == config+8864
     else:
         assert allocated[config] == 8864

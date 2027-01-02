@@ -49,7 +49,7 @@ def inputs(candidate=False):
     symbols = module_file.with_suffix(".map").read_text().split()
     assert "remote_prepare" in symbols and ("restore_apply" in symbols) == candidate
     module = module_file.read_bytes()
-    expected = b"0.3.14-dev" if candidate else b"0.3.3-dev"
+    expected = b"0.3.15-dev" if candidate else b"0.3.3-dev"
     assert len(module) == 65536 and expected+b"\0" in module
     print(f"v008 LAB with {module_file.name} SHA-256 {sha256(module).hexdigest()}", flush=True)
     return image.ljust(0x180000, b"\xff") + b"\x6d"*0x80000, module
@@ -72,7 +72,7 @@ def boot(chip, module, screen, late=False):
     sector, n = file_on_card(g.card, g.card.root, b"HACKLOG TXT")
     assert 0 < n <= 512
     log = g.card.read(sector)[:n]
-    version = b"0.3.14-dev" if b"0.3.14-dev\0" in module else b"0.3.3-dev"
+    version = b"0.3.15-dev" if b"0.3.15-dev\0" in module else b"0.3.3-dev"
     assert log.startswith(b"Hackmera "+version+b" ") and b"Ready. Films " in log
     assert b"Applied config %08x." % fingerprint(cfg[8:]) in log
     if screen == PHOTO:
@@ -124,7 +124,7 @@ def disk(h, log, *, up="none"):
     h.event(RESET)
     assert h.request(1, 18)[8:12] == bytes.fromhex("3f1b0183")
     assert h.request(2, 32)[13:17] == bytes((2, 8, 6, 80))
-    report(h, 0x30e if log.startswith(b'Hackmera 0.3.14-dev ') else 0x303)
+    report(h, 0x30f if log.startswith(b'Hackmera 0.3.15-dev ') else 0x303)
     if up == "disk":
         # Drive the contact directly. The disk task may suspend key scans.
         g.set(CONTACTS, UP_ONLY)
@@ -132,7 +132,7 @@ def disk(h, log, *, up="none"):
         g.set(CONTACTS, RELEASED)
         g.advance(50)
         assert h.clocks == clocks + 2 and not g.get(DIRECT)
-        report(h, 0x30e if log.startswith(b'Hackmera 0.3.14-dev ') else 0x303)
+        report(h, 0x30f if log.startswith(b'Hackmera 0.3.15-dev ') else 0x303)
     panel, sensor, config, link = struct.unpack_from("<HH4xII", h.output, 4)
     assert (panel, sensor) == (0x9109, 0x140a)
     assert link and b"Link %08x." % link in log

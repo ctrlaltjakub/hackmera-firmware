@@ -1,4 +1,4 @@
-"""Offline v008 playback and Delete Current regression for the 0.3.14-dev module.
+"""Offline v008 playback and Delete Current regression for the 0.3.15-dev module.
 
 Run python3 -B hybrid/tests/playback.py after make hybrid-kit with LEGACY8 set.
 The reference is used only in RAM. All media and file operations are synthetic.
@@ -15,7 +15,7 @@ from camera import Camera, KIT, MODULE, ROOT, u32
 from dng_header import build as dng_header
 
 
-CURRENT = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+CURRENT = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 LOADER = "e7fc1eaa9dd1c6a9b44d4f17b9a89545b2fb381715ffc3f9ceb53e733d411810"
 ORIGINAL = "5b352e46f1f52175cb4da2278be8db32ecc36be4943424d58cfd8e2cc9c4386f"
 JPG, AVI = r"DCIM\PICT0123.jpg", r"DCIM\MOVI0123.avi"
@@ -28,6 +28,11 @@ class Playback(Camera):
 
     def trap(self, cpu, pc, length, data):
         kind = self.io[pc]
+        if kind in ("WIDTH","HEIGHT") or (kind == "MALLOC" and getattr(self,"low_memory",False)):
+            value = self.image_size[kind=="HEIGHT"] if kind != "MALLOC" else 0
+            cpu.reg_write(UC_ARM_REG_R0, value)
+            cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))
+            return
         if kind not in ("UNLINK", "STAT"):
             return super().trap(cpu, pc, length, data)
         path = bytes(cpu.mem_read(self.reg(0), 64)).split(b"\0", 1)[0].decode("ascii")
@@ -159,6 +164,95 @@ def display(c):
     print("PASS  HOLD, Play, 2S and bin on photo and stopped video, stock image and icons intact")
 
 
+def rotations(c):
+    """Exercise all 12,800 pixels plus bounds, stale metadata and low memory."""
+    frame = 0x300000
+    media = c.get(0x9b74)
+    note = r"HMETA\PICT0123.ROT"
+    jpg = bytes(range(251))*133
+    original = struct.pack("<12800H", *range(1, 12801))
+    c.run(0x220d8, 2)
+    c.put(c.get(0x7be4), 0x104)
+    c.put(media+16, c.fw["PHOTO_PATH"])
+    c.put(media+12, len(jpg))
+    c.select(JPG)
+    c.card[JPG] = jpg
+    c.stub(0x9a3c, "LABEL")
+    c.stub(0x86e48, "WIDTH")
+    c.stub(0x86e60, "HEIGHT")
+    c.put(0x11fb28, 0)
+    c.put(0x151610, 0)
+
+    def fingerprint(data):
+        h = 2166136261
+        for b in data:
+            h = ((h ^ b) * 16777619) & 0xffffffff
+        return h
+
+    def marker(turns=1, data=jpg, length=None):
+        body = struct.pack("<III", len(data) if length is None else length,
+                           fingerprint(data), turns) + sha256(data).digest()
+        return b"HRT1" + struct.pack("<I", fingerprint(body)) + body
+
+    def shown(data, turns=0, size=(1440,1080), media_type=1, low_memory=False):
+        if data is None: c.card.pop(note,None)
+        else: c.card[note] = data
+        c.image_size = size
+        c.low_memory = low_memory
+        c.mu.mem_write(media+8,bytes([media_type]))
+        c.mu.mem_write(frame-4,b"HEAD"+original+b"TAIL")
+        before = c.card.copy()
+        c.events.clear()
+        c.run(0xa580,1,frame,end=0xa584)
+        assert not c.open and c.card == before
+        assert c.events[-1] == ("LABEL",1,frame)
+        assert c.mu.mem_read(frame-4,4) == b"HEAD" and c.mu.mem_read(frame+25600,4) == b"TAIL"
+        out = bytes(c.mu.mem_read(frame,25600))
+        if not turns:
+            assert out == original
+            return
+        assert len([e for e in c.events if e[0] == "FREE"]) == 1
+        if turns == 2:
+            assert out == struct.pack("<12800H", *range(12800,0,-1))
+            return
+        src, dst = {(1440,1080):(112,60), (720,960):(64,106)}.get(size,(160,40))
+        target = [0]*12800
+        # The scaler uses fixed-point increments rounded down. Fractional
+        # pitches take the lower pixel on an exact tie between two centres.
+        def nearest(i, extent, count):
+            return ((2*i+1)*extent - (extent%count != 0))//(2*count)
+        for y in range(80):
+            for x in range(dst):
+                sx = (160-src)//2 + nearest(y, src, 80)
+                sy = 79 - nearest(x, 80, dst)
+                target[y*160 + (160-dst)//2 + x] = sy*160 + sx + 1
+        if turns == 3: target.reverse()
+        assert out == struct.pack("<12800H", *target), (size, turns)
+
+    for size in ((1440,1080), (720,960), (1080,1080)):
+        for t in (1,2,3): shown(marker(t),t,size)
+    for invalid in (None, b"", marker()[:-1], marker()+b"x", b"X"+marker()[1:],
+                    marker()[:-1]+bytes([marker()[-1]^1]), marker(0), marker(4),
+                    marker(0xffffffff), marker(data=jpg[::-1]), marker(length=len(jpg)+1)):
+        shown(invalid)
+    shown(marker(), low_memory=True)
+    for media_type in (3,8): shown(marker(),media_type=media_type)
+    for state in (0x11fb28,0x151610):
+        c.put(state,1)
+        shown(marker())
+        c.put(state,0)
+    for replacement in (jpg[:-1], jpg+b'trailing'):
+        c.card[JPG]=replacement
+        shown(marker())
+    c.card[JPG]=jpg
+    c.run(0x220d8,255)
+    shown(marker())
+    c.run(0x220d8,2)
+    c.card.pop(note)
+    c.card.pop(JPG)
+    print("PASS  Quarter turns pixel-for-pixel, portrait, landscape, bounds, no card, storage ownership, missing, stale or invalid hints, short and trailing reads, low memory")
+
+
 def deletions(c):
     assert c.fw["PHOTO_PATH"] == c.get(0x2ba8)
     c.stub(c.fw["UNLINK"], "UNLINK")
@@ -228,11 +322,12 @@ if __name__ == "__main__":
     camera = Playback("v008", original, {"HACK.BIN": module, "HACKMERA.DAT": cfg})
     camera.mu.mem_write(0x21624, loader)
     camera.run(0x21624)
-    assert camera.card["HACKLOG.TXT"].startswith(b"Hackmera 0.3.14-dev v008 ")
+    assert camera.card["HACKLOG.TXT"].startswith(b"Hackmera 0.3.15-dev v008 ")
     assert b"Ready." in camera.card["HACKLOG.TXT"]
     camera.run(0x220d8, 2)
     assert camera.key(0x104, 48) == [0x7008] and camera.key(0x104, 4) == [0x7061]
     assert camera.handle(0x7008, 0x104) == 0
-    print("PASS  0.3.14-dev", CURRENT, "long Play reaches stock playback")
+    print("PASS  0.3.15-dev", CURRENT, "long Play reaches stock playback")
     display(camera)
+    rotations(camera)
     deletions(camera)

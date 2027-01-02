@@ -1,4 +1,4 @@
-"""v008 + 0.3.7 through 0.3.14, return from Remote to storage with different host timings.
+"""v008 + 0.3.7 through 0.3.15, return from Remote to storage with different host timings.
 
 Set LEGACY8 and run migration/remote_probe.py [MODULE]. Only the virtual
 camera, synthetic card and injected USB events are involved. A RESET is a
@@ -27,6 +27,7 @@ V0311 = "4bddf521d66b5dd70ae8a4b65aba815d6c2877c6d7a61552f3b17b35eab2b55b"
 V0312 = "26b510e5fd1cfecb94a771d0609ffd0b1980211afff8427b5a4f06c49fc3ab44"
 V0313 = "27e6b66a2b7d05d28a0172c828c90ddf5344189ee27b74bc4f2ef33fa2e71d66"
 V0314 = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+V0315 = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 BATTERY, STABLE, SAMPLES = 0x20, 0x10cd7c, 0x10cd70
 
 
@@ -123,6 +124,6 @@ if __name__ == "__main__":
     path = parser.parse_args().module
     assert path.is_file() and path.stat().st_size == 65536
     image = path.read_bytes()
-    assert sha256(image).hexdigest() in (V037, V038, V039, V0310, V0311, V0312, V0313, V0314), "Expected a pinned 0.3.7 through 0.3.14 candidate"
+    assert sha256(image).hexdigest() in (V037, V038, V039, V0310, V0311, V0312, V0313, V0314, V0315), "Expected a pinned 0.3.7 through 0.3.15 candidate"
     for case in ("timely", "silent", "RESET only", "short drops", "no Remote"):
         run(image, case)

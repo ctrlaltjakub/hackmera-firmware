@@ -165,3 +165,86 @@ __attribute__((used,noinline)) static int delete_selected(const char *path,u32 c
     if(!CARD_OUT && unlink_file(meta)<0)notice=90;
     return result;
 }
+
+#ifdef HM_REMOTE_CANDIDATE
+/* The Android app keeps the original JPEG intact. HRT1 binds the quarter
+   turns to the size and FNV-1a of that JPEG, including any trailing data.
+   The app also checks the SHA-256 in the final 32 bytes. On-camera this
+   changes only the LCD image. Never use these hints for file operations. */
+typedef struct {
+    u32 header,check,length,hash,turns;
+    u8 identity[32];
+} Rotation;
+_Static_assert(sizeof(Rotation)==52,"HRT1 layout");
+static int online(void){
+    return !CARD_OUT && !RAM32(0x11fb28) && !RAM32(0x151610);
+}
+
+static int verify_photo(const char *path,const Rotation *r,u8 *work){
+    int fd=fw_open(path,O_RDONLY);
+    if(fd<0)return 0;
+    u32 left=r->length,h=2166136261u;
+    while(left && online()){
+        u32 n=left>8192?8192:left;
+        if(fw_read(fd,work,n)!=(int)n)break;
+        for(u32 i=0;i<n;i++)h=(h^work[i])*16777619u;
+        left-=n;
+    }
+    int ok=!left && h==r->hash && online() && fw_read(fd,work,1)==0;
+    return !fw_close(fd) && ok;
+}
+
+/* On v008 the native scaler fits a 4:3 image into 112 x 80 at x=24
+   and a 3:4 portrait into 64 x 80 at x=48. Keep the whole LCD field
+   for other formats. Sample at pixel centres, without cropping edges. */
+static void turn_frame(u16 *f,u16 *out,u32 turns){
+    if(turns==2){
+        for(int i=0;i<6400;i++){
+            u16 p=f[i]; f[i]=f[12799-i]; f[12799-i]=p;
+        }
+        return;
+    }
+    u32 w=((u32(*)(void))0x86e48)(),h=((u32(*)(void))0x86e60)();
+    u32 src=160,dst=40;
+    if(w*3==h*4){src=112;dst=60;}
+    if(w*4==h*3){src=64;dst=106;}
+    u32 dx=(80u<<16)/dst,dy=(src<<16)/80;
+    for(int i=0;i<12800;i++)out[i]=0;
+    for(u32 y=0;y<80;y++){
+        u32 sx=(160-src)/2+((dy/2+dy*y)>>16);
+        u32 start=y*160+(160-dst)/2;
+        for(u32 x=0;x<dst;x++){
+            u32 sy=79-((dx/2+dx*x)>>16);
+            u32 i=start+x;
+            out[turns==1?i:12799-i]=f[sy*160+sx];
+        }
+    }
+    for(int i=0;i<12800;i++)f[i]=out[i];
+}
+
+/* Called once per successful decode in the original gallery's file task,
+   before the filename, icon compositor, Remote and LCD handoff. No new
+   SD operations from the display task. The photo descriptor belongs to
+   the decoder, so leave it at its original position. */
+int hm_thumbnail(int name,u16 *f){
+    volatile u8 *media=(volatile u8 *)RAM32(0x9b74);
+    const char *path=(const char *)FW_PHOTO_PATH;
+    char meta[]="C:\\HMETA\\PICT0000.ROT";
+    Rotation r;
+    if(name==1 && SCREEN==0x104 && media[8]==1 && online() &&
+       (u32)f>=0x1a0000 && (u32)f<=0x800000-25600 && !((u32)f&1) &&
+       RAM32(media+16)==FW_PHOTO_PATH && photo_id(path,meta+13) &&
+       hm_read(meta,&r,sizeof(r)) && r.header==0x31545248 &&
+       r.check==hash32(&r.length,sizeof(r)-8) && r.turns-1<3 &&
+       r.length-1<0x1000000 && r.length==RAM32(media+12) &&
+       ((int(*)(void))0xf0a24)()==160 && ((int(*)(void))0xf0a60)()==80 &&
+       online()){
+        u16 *work=fw_malloc(25600);
+        if(work){
+            if(verify_photo(path,&r,(u8 *)work) && online())turn_frame(f,work,r.turns);
+            HEAP_FREE(work);
+        }
+    }
+    return ((int(*)(int,u16 *))0x9a3c)(name,f);
+}
+#endif

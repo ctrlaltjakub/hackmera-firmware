@@ -26,6 +26,8 @@ void remote_display(u16 *f,u16 *dest,u32 wait,u32 flags);
 void remote_cable(int dc);
 #ifdef HM_REMOTE_CANDIDATE
 int remote_mirroring(void);
+enum { HM_NOTES=12, HM_NOTE_BYTES=112 };
+int hm_thumbnail(int name,u16 *frame);
 extern volatile int drawn_menu;
 extern volatile int saving_state;
 void remote_arm(void);

@@ -277,6 +277,8 @@ static int install(int apply){
     /* Playback has a separate input loop. Only the same verified UI
        receive call can consume the pending gesture on that screen. */
     CALL(0xaecc,branch(0xaecc,FW_RECEIVE),receive);
+    /* Only the successful JPEG/movie thumbnail path, before its label. */
+    CALL(0xa580,branch(0xa580,0x9a3c),hm_thumbnail);
     /* A short header read or failed decode is not consent to delete.
        Preserve v008's close and cleanup, skip the five automatic Delete
        Current calls and post Back instead of stepping to another file.
@@ -329,7 +331,9 @@ int main(u32 base){
 #ifdef HM_REMOTE_BENCH
 #ifdef HM_REMOTE_CANDIDATE
     _Static_assert(sizeof(Config)%_Alignof(union GradeWork)==0,"aligned grade workspace");
-    remote_settings=fw_malloc(sizeof(Config)+sizeof(union GradeWork));
+    /* Move the RAW diagnostic ring to its own space after the grading
+       scratchpad. Never overlap it with image processing. */
+    remote_settings=fw_malloc(sizeof(Config)+sizeof(union GradeWork)+HM_NOTES*HM_NOTE_BYTES);
     if(remote_settings) hm_grade_workspace=(union GradeWork *)(remote_settings+1);
 #else
     remote_settings=fw_malloc(sizeof(Config));

@@ -4,7 +4,26 @@ This branch builds two additions to a privately held v008 program. The original 
 
 **Experimental. Do not copy build outputs to a camera.** No installer has been qualified for public use. The original updater can permanently disable the camera. A restore still depends on a working boot path. The module cannot protect an original camera before it first runs.
 
-## 0.3.14-dev (experimental source preview)
+## 0.3.15-dev (experimental source preview)
+
+The camera and Remote can show JPEGs with the rotation chosen in the Android app. The card module rotates the decoded preview once, before the filename and buttons appear. The JPEG, RAW and capture record stay unchanged. A missing, damaged or stale hint falls back to the original view. The camera reads a rotated JPEG a second time to check its contents. This can add a delay when browsing. The [pixel tests](tests/playback.py) and [simulated Gallery](../migration/remote_gallery_rotation.py) use synthetic pictures. On one SP140A camera with display 0x9109 the owner saw the 90° turn in Playback after a verified update from 0.3.14-dev. Physical Remote and browsing speed remain unmeasured for this version.
+
+### Rotation file
+
+For `DCIM/PICT0123.JPG` the optional file is `HMETA/PICT0123.ROT`. It must be exactly 52 bytes. Integer fields are unsigned 32-bit little-endian. Both FNV-1a checks use a starting value of 2166136261 and multiplier 16777619.
+
+| Offset | Value |
+|---|---|
+| 0 | Four ASCII bytes `HRT1` |
+| 4 | FNV-1a over bytes 8 through 51 |
+| 8 | Original JPEG length in bytes, from 1 to 16 MiB |
+| 12 | FNV-1a over the entire JPEG |
+| 16 | Clockwise quarter turns from 0 to 3 |
+| 20 | The 32 bytes of the JPEG SHA-256 digest for Android |
+
+The camera verifies both FNV-1a values and the length. If the hint is absent or malformed there is no second JPEG read. A hint never authorizes a file change or deletion. A JPEG number can be reused, so Android must check the full digest against the current JPEG before applying an edit.
+
+### Remote and card support
 
 Opening Remote after the camera display sleeps now requests the same wake action as connecting the cable. The scanner can then offer **Switch to files** without a physical button press. This [wake check](../migration/remote_wake.py) passed in the simulator. After about three minutes at the menu, the Fairphone opened Remote and switched to storage without pressing a camera button or unplugging.
 
@@ -23,7 +42,7 @@ python3 -B hybrid/kit.py &&
 make PYTHON=python3 build/reserved-8.module &&
 sha256sum --check <<'SHA256'
 e7fc1eaa9dd1c6a9b44d4f17b9a89545b2fb381715ffc3f9ceb53e733d411810  build/hybrid/loader.arm
-5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37  build/hybrid/v008.arm
+afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633  build/hybrid/v008.arm
 6c15453d236d3377be17d19d1461593a5b6dd78c600706d17a95fc4e99990d98  build/reserved-8.module
 SHA256
 ```
@@ -57,7 +76,7 @@ Using the Android clock logic on a Linux host, the camera accepted one proposal 
 
 The 0.3.3-dev card module replaces the connection-time battery snapshot with a live estimate. The camera’s on-screen value can freeze during charging. Its averaging routine can even advance on an old conversion. The module reads the same battery channel without controlling the converter. It requires four changing, valid readings within two seconds. A missing, stalled or invalid measurement gives 255 (unavailable). A falling signal caps the average. Bars use the camera’s thresholds and do not establish charge percentage or readiness to update.
 
-Run `migration/battery_live.py` with `LEGACY8` set and the current kit built. Optionally set `HACKMERA_MODULE_032` to a verified 0.3.2-dev module, `HACKMERA_MODULE_034` to 0.3.4-dev, `HACKMERA_MODULE_035` to 0.3.5-dev, `HACKMERA_MODULE_036` to 0.3.6-dev, `HACKMERA_MODULE_037` to 0.3.7-dev, `HACKMERA_MODULE_038` to 0.3.8-dev, `HACKMERA_MODULE_039` to 0.3.9-dev, `HACKMERA_MODULE_0310` to 0.3.10-dev, `HACKMERA_MODULE_0311` to 0.3.11-dev, `HACKMERA_MODULE_0312` to 0.3.12-dev and `HACKMERA_PREVIOUS_MODULE` to 0.3.13-dev. The test also checks the 0.3.3-dev build. The test drives simulated conversion interrupts in USB disk mode and reads the real firmware’s status messages. A physical charging curve remains unverified.
+Run `migration/battery_live.py` with `LEGACY8` set and the current kit built. Optionally set `HACKMERA_MODULE_032` to a verified 0.3.2-dev module, `HACKMERA_MODULE_034` to 0.3.4-dev, `HACKMERA_MODULE_035` to 0.3.5-dev, `HACKMERA_MODULE_036` to 0.3.6-dev, `HACKMERA_MODULE_037` to 0.3.7-dev, `HACKMERA_MODULE_038` to 0.3.8-dev, `HACKMERA_MODULE_039` to 0.3.9-dev, `HACKMERA_MODULE_0310` to 0.3.10-dev, `HACKMERA_MODULE_0311` to 0.3.11-dev, `HACKMERA_MODULE_0312` to 0.3.12-dev, `HACKMERA_MODULE_0313` to 0.3.13-dev and `HACKMERA_PREVIOUS_MODULE` to 0.3.14-dev. The test also checks the 0.3.3-dev build. The test drives simulated conversion interrupts in USB disk mode and reads the real firmware’s status messages. A physical charging curve remains unverified.
 
 The 0.3.4-dev module adds [experimental USB remote control](../docs/REMOTE.md). One Fairphone 6 performed a card-only update from 0.3.3-dev, displayed the live preview, took a photo, recorded a short video and verified the files after reconnecting normally. This test used an already modified camera. First installation through Android still needs a physical test.
 

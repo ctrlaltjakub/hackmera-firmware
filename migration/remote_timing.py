@@ -1,4 +1,4 @@
-"""Exercise the 0.3.14 HPR2 USB probe history after a Remote session.
+"""Exercise the 0.3.15 HPR2 USB probe history after a Remote session.
 
 Run from the firmware root with LEGACY8 and build/hybrid/v008.arm.
 Only the emulated camera, synthetic FAT card and injected host events are
@@ -17,7 +17,7 @@ from remote_probe import BATTERY, STABLE
 from usb_start import Link, POWER, RESET, SETUP, USB
 
 
-V0314 = "5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37"
+V0315 = "afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633"
 
 
 def read(h, value, index=0x484d, length=64):
@@ -135,6 +135,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions for this test")
     image = Path("build/hybrid/v008.arm").read_bytes()
-    assert len(image) == 65536 and sha256(image).hexdigest() == V0314
+    assert len(image) == 65536 and sha256(image).hexdigest() == V0315
     for cases in ((), ("silent",), ("resets",), ("silent", "drops")):
         run(image, cases)

@@ -2,7 +2,7 @@
 
 ## Hybrid v008 card module
 
-**0.3.14-dev is experimental.** On 0.3.13-dev a Fairphone 6 and one previously modified camera verified the movie pause correction and a switch to file access from the main menu. On 0.3.14-dev, the first reconnection from a Gallery thumbnail also worked in one trial.
+**0.3.15-dev is experimental.** Rotated photos were checked on the camera display. Remote rotation was tested with synthetic photos in the camera model. On 0.3.13-dev a Fairphone 6 and one previously modified camera verified the movie pause correction and a switch to file access from the main menu. On 0.3.14-dev, the first reconnection from a Gallery thumbnail also worked in one trial.
 
 [Remote](../hybrid/firmware/bench/remote.c) requires a working v008 loader, valid Hackmera settings and the [SP140A and 0x9109 board check](../hybrid/firmware/board.c). The phone shows the camera’s 160 × 80 screen. The camera keeps control of the card. Remote cannot transfer original files or stream movie audio to the phone.
 
@@ -107,7 +107,7 @@ On 0.3.14-dev the Fairphone opened Quick settings, returned to Photo and browsed
 
 ### Measuring a missed connection
 
-Use `make test-hybrid-remote` with the local v008 reference. The [timing test](../migration/remote_timing.py) compares independent instruction observations with the 0.3.14-dev reply after normal startup, a silent host, resets without a request and two misses including short power drops. It verifies the original live reply and checks that recording the attempt wrote neither card nor internal chip. These are model results.
+Use `make test-hybrid-remote` with the local v008 reference. The [timing test](../migration/remote_timing.py) compares independent instruction observations with the 0.3.15-dev reply after normal startup, a silent host, resets without a request and two misses including short power drops. It verifies the original live reply and checks that recording the attempt wrote neither card nor internal chip. These are model results.
 
 On an already working Hackmera Link connection, a read-only control request with type 0xc0, request 0x4b, value 2, index 0x484d and length 64 returns the following 16 little-endian 32-bit words. Only the extension implements it. Value 1 still returns the normal HLK1 report.
 
@@ -124,13 +124,13 @@ Each six-word record holds power arrival, probe start, probe end, reset count, l
 
 In the original 0.3.8-dev [restart test](../migration/remote_restart.py), the simulator compared a local Power hold and the equivalent internal event. Both stopped at the same shutdown loop with interrupts masked. Neither initiated a new USB session. Two separate experiments model hypothetical continuations. A full reload with cable power offered a disk. Jumping straight to the old start address left seven previous call replacements pointing at resident memory, including one whose destination had already changed. We cannot treat shutdown as a reboot or rely on a software jump to refresh the program. The earlier independent startup lab’s command does not apply to this module.
 
-The [host timing check](../migration/remote_probe.py) accepts the pinned modules from 0.3.7-dev through 0.3.14-dev. Run `python3 -B migration/remote_probe.py build/hybrid/v008.arm` with the environment below. After a ten-second simulated unplug, an on-time USB device descriptor request opened storage. Silence, two bus resets without a request, or brief power drops let Kodak’s 101 waits expire. The menu continued drawing for ten more seconds with no second attempt. An unplug followed by a timely request restored storage in all three cases. The timeout also occurred in a control run that never entered Remote. None of the five runs wrote to the card. These tests inject USB events and cannot identify which events a physical phone delivered.
+The [host timing check](../migration/remote_probe.py) accepts the pinned modules from 0.3.7-dev through 0.3.15-dev. Run `python3 -B migration/remote_probe.py build/hybrid/v008.arm` with the environment below. After a ten-second simulated unplug, an on-time USB device descriptor request opened storage. Silence, two bus resets without a request, or brief power drops let Kodak’s 101 waits expire. The menu continued drawing for ten more seconds with no second attempt. An unplug followed by a timely request restored storage in all three cases. The timeout also occurred in a control run that never entered Remote. None of the five runs wrote to the card. These tests inject USB events and cannot identify which events a physical phone delivered.
 
 On 0.3.6-dev a five-tick interruption in the Up contact at the first power sample sent a simulated camera to storage even with Up held for the rest of the connection. The real button signal was not recorded. On 0.3.7-dev an explicit long press requests one Remote session. The original controller still waits for stable power. A connection that begins before the deadline can finish after it. Tests check the visible banner, the clean mirrored image, physical cancellation, late attachment, brief cable interruptions and a subsequent ordinary disk connection. The simulated host never mounted the card.
 
 ### Reproduce the inactivity test
 
-Build the candidate as described below, then run `python3 -B migration/remote_idle.py`. For the optional comparison, pass the path to a separately retained 0.3.4-dev module as the sole argument. The script accepts only the pinned builds from 0.3.4-dev through 0.3.14-dev listed in its source. It polls for status, reads a complete frame approximately every two modeled seconds, and visits Photo and Video without capturing media.
+Build the candidate as described below, then run `python3 -B migration/remote_idle.py`. For the optional comparison, pass the path to a separately retained 0.3.4-dev module as the sole argument. The script accepts only the pinned builds from 0.3.4-dev through 0.3.15-dev listed in its source. It polls for status, reads a complete frame approximately every two modeled seconds, and visits Photo and Video without capturing media.
 
 In the original comparison, 0.3.4-dev issued its shutdown request after 54,012 ticks and 263 snapshots. The version with the inactivity fix stayed in Remote through 62,000 ticks and 303 snapshots. It resumed counting inactivity when polling stopped. Malformed requests and reading another page of the last snapshot did not reset the timer. The physical Power input still shut down the simulated camera while the phone was polling. The number of snapshots reflects the test cadence and does not measure phone frame rate.
 

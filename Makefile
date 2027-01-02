@@ -622,6 +622,7 @@ test-hybrid-remote: hybrid-remote-lab
 	$(PYTHON) migration/remote_wake.py
 	$(PYTHON) migration/remote_wake.py --resume
 	$(PYTHON) migration/remote_gallery_controls.py
+	$(PYTHON) migration/remote_gallery_rotation.py
 	$(PYTHON) migration/remote_gallery_sparse.py
 	$(PYTHON) migration/remote_gallery_sparse.py --single
 	$(PYTHON) migration/remote_gallery_sparse.py --replug ready

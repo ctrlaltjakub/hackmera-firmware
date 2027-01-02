@@ -183,7 +183,7 @@ def cold_boot(image, k):
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Enable assertions')
-    assert sha256(MODULE).hexdigest() == '5b94e2420bfd6438e11c669465a4e839a2779eb1418abc9c820733021690ae37'
+    assert sha256(MODULE).hexdigest() == 'afb9213ea84fe125b22b9a963c027c004a44f8db85ce9ef2ee3953300a424633'
     base = fixture(MODULE)
     image, k = unplug(base)
     cold_boot(image, k)
